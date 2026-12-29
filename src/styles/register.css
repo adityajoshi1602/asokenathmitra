@@ -1,0 +1,158 @@
+.reg-form-wrapper {
+  width: 100%;
+  max-width: 680px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.reg-form {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+  color: #333;
+}
+
+.reg-form h1 {
+  font-family: "Lora", serif;
+  text-align: center;
+  color: #1a1a2e;
+  margin: 0 0 26px 0;
+  font-size: 24px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  color: #1a1a2e;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  font-family: "Krub", sans-serif;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #16213e;
+}
+
+.other-input {
+  margin-top: 10px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-family: "Krub", sans-serif;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #00aa44 0%, #007777 100%);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.reg-error-banner {
+  background: #ffeaea;
+  color: #b71c1c;
+  border: 1px solid #ef9a9a;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Registration Success Card */
+.success-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60vh;
+  padding: 2rem 1rem;
+}
+
+.success-card {
+  background: #ffffff;
+  color: #333;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  padding: 32px;
+  text-align: center;
+}
+
+.success-icon {
+  background-color: #4caf50;
+  color: white;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.success-card h1 {
+  margin: 20px 0 12px 0;
+  font-size: 2rem;
+  font-family: "Lora", serif;
+}
+
+.success-card p {
+  font-size: 1rem;
+  margin-bottom: 24px;
+  color: #555;
+}
+
+.success-button {
+  display: inline-block;
+  padding: 12px 25px;
+  font-size: 1rem;
+  color: #ffffff;
+  background: #6a11cb;
+  text-decoration: none;
+  border-radius: 25px;
+  transition: all 0.3s ease;
+}
+
+.success-button:hover {
+  background: #2575fc;
+  transform: translateY(-2px);
+}

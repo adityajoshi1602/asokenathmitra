@@ -1,0 +1,239 @@
+.biggerContainer-desktop {
+  filter: drop-shadow(0px 0px 20px #00000080);
+  opacity: 1;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: top left;
+  margin: 0;
+  width: 100%;
+  height: 40vw;
+  display: flex;
+}
+
+.biggerContainer-mobile {
+  width: 80%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#fillerbox-mobile {
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.04vw 1.04vw;
+  margin: 3.14vw 5.23vw;
+  color: black;
+}
+
+.anmitra-desktop {
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.anmitra-mobile {
+  display: none;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.witten {
+  border-radius: 1.04vw;
+  background-color: #4d6f69dd;
+  filter: drop-shadow(0px 0px 20px #00000080);
+  padding-top: 3.14vw;
+  padding-bottom: 3.14vw;
+  padding-right: 2.61vw;
+  display: flex;
+}
+
+.hero-text {
+  width: 60%;
+  max-width: 60%;
+  text-align: left;
+  padding-left: 2.61vw;
+  padding-right: 1.31vw;
+}
+
+.hero-text#anmitra-text-desktop {
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+  padding-left: 0;
+  padding-right: 0;
+  position: relative;
+}
+
+.hero-text h1 {
+  font-size: max(3.6vw, 24px);
+  font-family: "Lora", serif;
+  font-weight: normal;
+  margin-top: 0;
+  margin-bottom: 1.04vw;
+  padding-bottom: 1.31vw;
+}
+
+.hero-text h1#anmitra-header-desktop {
+  position: absolute;
+  top: 13%;
+  left: 40vw;
+  color: #111;
+}
+
+.hero-text p {
+  font-family: "Krub", sans-serif;
+  font-size: max(1.15vw, 16px);
+}
+
+.hero-text .buttons {
+  display: inline-flex;
+  gap: 0.78vw;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.hero-text .buttons a {
+  text-decoration: none;
+  padding: 0.65rem 1.4rem;
+  border-radius: 30px;
+  font-family: "Krub", sans-serif;
+  font-size: max(1.25vw, 13px);
+  font-weight: normal;
+}
+
+.hero-text .buttons .type2 {
+  transition: background-color 0.2s, color 0.2s;
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+.hero-text .buttons .type2:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+#learn-more-lec-button {
+  margin-top: 1.5vw;
+}
+
+.date-and-buttons-desktop {
+  position: absolute;
+  margin: 0;
+  top: 82%;
+  left: 40vw;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+#date-event-desktop {
+  font-size: calc(2.69px + 1.613vw);
+  font-family: "Lora", serif;
+  color: white;
+  display: inline-flex;
+  margin: 0;
+}
+
+#date-event-mobile {
+  font-size: max(1.8vw, 20px);
+  font-family: "Lora", serif;
+  color: white;
+  display: inline-flex;
+}
+
+#about-anmseries-desktop {
+  font-size: calc(2px + 1.2vw);
+  position: absolute;
+  top: 46.5%;
+  left: 40vw;
+  right: 3vw;
+  color: #111;
+}
+
+#about-anmseries-mobile {
+  font-size: max(1vw, 14px);
+}
+
+#about-lecture {
+  color: rgb(255, 249, 199);
+  font-size: max(1.1vw, 15px);
+  word-wrap: break-word;
+  line-height: 1.55;
+}
+
+.circleWitten {
+  display: inline-block;
+  position: relative;
+}
+
+.circleWitten img {
+  width: 24vw;
+  height: 24vw;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 768px) {
+  .anmitra-desktop {
+    display: none;
+  }
+
+  .anmitra-mobile {
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .biggerContainer-mobile {
+    width: 80%;
+    padding: 0;
+  }
+
+  .anmitra-mobile .hero-text {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .anmitra-mobile #date-event-mobile {
+    color: black;
+    justify-content: center;
+  }
+
+  .anmitra-mobile #about-anmseries-mobile {
+    text-align: justify;
+  }
+
+  .witten {
+    flex-direction: column;
+    margin: 1.25rem 1rem;
+    padding: 1.5rem;
+    border-radius: 12px;
+    gap: 1.25rem;
+  }
+
+  .hero-text {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .circleWitten img {
+    width: 58vw;
+    height: 58vw;
+  }
+}

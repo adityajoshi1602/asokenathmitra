@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Private participant export
+Attendees.csv
+
+# Logs & generated runtime outputs
+logs/
+*.log
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.vite/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+node_modules

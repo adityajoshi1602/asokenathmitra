@@ -1,0 +1,51 @@
+.page-three {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  background: transparent;
+}
+
+footer {
+  background: transparent;
+  padding: 1.67vw 0 0 0;
+}
+
+.footer-bottom {
+  background: #2c2c2c;
+  font-family: "Krub", sans-serif;
+  margin-top: 3rem;
+  padding: 1vw 1.5vw;
+  border-top: 0.052vw solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #aaa;
+  font-size: max(1vw, 12px);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer-bottom p {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.footer-contact-link {
+  color: cyan;
+  text-decoration: none;
+  word-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+  .footer-bottom {
+    padding: 1rem;
+  }
+
+  .footer-bottom p {
+    flex-direction: column;
+    text-align: center;
+    width: 100%;
+    margin-top: 6px;
+  }
+}

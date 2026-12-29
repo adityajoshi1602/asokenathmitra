@@ -1,0 +1,130 @@
+.speaker-hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2rem auto;
+  width: 60%;
+  max-width: 920px;
+  color: white;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.speaker-portrait-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.speaker-portrait-block img {
+  height: 36vh;
+  max-height: 320px;
+  width: auto;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 10px;
+}
+
+.speaker-line {
+  width: 100%;
+  margin: 14px 0;
+  border: 1px solid #fb4e2f;
+}
+
+.speaker-date-time {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Krub", sans-serif;
+}
+
+.speaker-date-time h4 {
+  margin: 0;
+  font-family: "Lora", serif;
+  color: rgb(233, 190, 0);
+}
+
+.speaker-body {
+  width: 100%;
+  text-align: left;
+  margin-top: 1rem;
+}
+
+.speaker-body h3 {
+  font-family: "Lora", serif;
+  font-size: max(1.67vw, 22px);
+  font-weight: normal;
+  color: #ffffff;
+  margin: 0.5rem 0 1rem 0;
+}
+
+#author-name {
+  font-family: monospace;
+  font-size: max(1.05vw, 16px);
+  color: rgb(233, 190, 0);
+}
+
+.speaker-purple-line {
+  width: 100%;
+  margin: 12px 0;
+  border: 1px solid purple;
+}
+
+.speaker-body h4 {
+  font-family: "Lora", serif;
+  font-size: max(1.23vw, 18px);
+  color: rgb(0, 190, 181);
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+.speaker-body p {
+  font-family: "Krub", sans-serif;
+  font-size: max(0.95vw, 15px);
+  line-height: 1.65;
+  color: rgb(255, 249, 199);
+}
+
+.speaker-lecture-box {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 10px;
+  background: rgba(77, 111, 105, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.speaker-doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.speaker-doc-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  background: #eaffea;
+  color: #1d7a1d;
+}
+
+.speaker-doc-links a.yt {
+  background: #ffeaea;
+  color: #c62828;
+}
+
+@media (max-width: 768px) {
+  .speaker-hero-card {
+    width: 92%;
+    padding: 1.25rem;
+  }
+}

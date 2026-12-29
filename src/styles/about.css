@@ -1,0 +1,111 @@
+.about-container {
+  width: 70%;
+  margin: 2.5rem auto 1.5rem auto;
+  padding: max(1.67vw, 18px);
+  overflow: hidden;
+  background: #4d6f69dd;
+  border-radius: 30px;
+  box-shadow: 0 0 50px 10px #00000030;
+  color: rgb(255, 249, 199);
+}
+
+.about-content h2 {
+  font-family: "Lora", serif;
+  font-size: max(2.5vw, 34px);
+  font-weight: lighter;
+  margin-bottom: 1vh;
+  margin-top: 0;
+  color: rgb(233, 190, 0);
+}
+
+.about-divider {
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #888;
+}
+
+#birth-death-dates {
+  width: auto;
+  margin-bottom: 2rem;
+  color: #da4968;
+  font-weight: bold;
+  font-size: max(0.95vw, 18px);
+  font-family: monospace;
+}
+
+.about-content blockquote {
+  width: 90%;
+  margin: 14px auto;
+  padding-left: 1em;
+  border-left: 5px solid purple;
+  quotes: "“" "”" "‘" "’";
+}
+
+.about-content blockquote::before {
+  content: open-quote;
+  color: purple;
+  font-size: 2.5em;
+  line-height: 0.1;
+  vertical-align: -0.35em;
+}
+
+.about-content blockquote::after {
+  content: close-quote;
+  color: purple;
+  font-size: 2.5em;
+  line-height: 0.1;
+  vertical-align: -0.35em;
+}
+
+.about-content p {
+  font-family: "Krub", sans-serif;
+  font-size: max(0.95vw, 15px);
+  line-height: 1.65rem;
+}
+
+.about-source-citation {
+  font-family: "Krub", sans-serif;
+  padding-top: 0.5rem;
+  padding-bottom: 1.5rem;
+  text-align: left;
+  font-size: max(0.85vw, 14px);
+  width: 95%;
+  margin: 0 auto;
+}
+
+.about-refs-heading {
+  font-family: "Lora", serif;
+  font-size: 24px;
+  color: rgb(0, 190, 181);
+  padding-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.ref-link {
+  font-family: monospace;
+  font-size: max(0.85vw, 14px);
+  color: #ffd000;
+  word-break: break-all;
+}
+
+.ref-link:hover {
+  color: #da4968;
+}
+
+.about-content ol {
+  width: 92%;
+  font-family: "Krub", sans-serif;
+  padding-left: 1.25rem;
+}
+
+.about-content li {
+  margin: 8px 0;
+}
+
+@media (max-width: 768px) {
+  .about-container {
+    width: 92%;
+    border-radius: 18px;
+  }
+}
