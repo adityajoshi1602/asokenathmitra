@@ -46,7 +46,16 @@ export default function SchedulePage() {
   }, [sessions, lectures]);
 
   const daySessions = useMemo(
-    () => sessions.filter((s) => s.day_number === activeDay),
+    () =>
+      sessions
+        .filter((s) => s.day_number === activeDay)
+        .sort((a, b) =>
+          (a.session_name || a.session_id).localeCompare(
+            b.session_name || b.session_id,
+            undefined,
+            { numeric: true, sensitivity: "base" }
+          )
+        ),
     [sessions, activeDay]
   );
 
@@ -69,33 +78,45 @@ export default function SchedulePage() {
   };
 
   const renderLectureCard = (lec) => {
+    const isInauguration = lec.title?.toLowerCase().trim() === "inauguration";
     const isCeremony =
-      lec.title?.toLowerCase().includes("opening remarks") ||
-      lec.title?.toLowerCase().includes("felicita");
-    const fileHref = lec.lecture_file_path
-      ? `${import.meta.env.BASE_URL}${lec.lecture_file_path.replace(/^\/+/, "")}`
+      !isInauguration &&
+      (lec.title?.toLowerCase().includes("opening remarks") ||
+        lec.title?.toLowerCase().includes("felicita") ||
+        lec.title?.toLowerCase().includes("vote of thanks"));
+    const rawFile = lec.lecture_file_path?.trim();
+    const fileHref = rawFile
+      ? encodeURI(`${import.meta.env.BASE_URL}${rawFile.replace(/^\/+/, "")}`)
       : null;
+    const speakerDisplayName = lec.speaker?.name || lec.speaker_name || "Speaker";
+    const externalProfile = lec.speaker?.profile_url || lec.speaker_profile_url;
 
     return (
       <div
         key={lec.lecture_id}
-        className={`schedule-card ${isCeremony ? "ceremony" : ""}`}
+        className={`schedule-card ${isInauguration ? "inauguration" : isCeremony ? "ceremony" : ""}`}
       >
+        {isInauguration && <div className="inauguration-badge">Inauguration</div>}
+
         <div className="schedule-speaker">
           {lec.speaker_id && lec.speaker ? (
             <Link to={`/editions/${activeYear}/speakers/${lec.speaker_id}`}>
-              {lec.speaker_name || lec.speaker.name}
+              {speakerDisplayName}
             </Link>
-          ) : lec.speaker_profile_url ? (
-            <a href={lec.speaker_profile_url} target="_blank" rel="noreferrer">
-              {lec.speaker_name}
+          ) : externalProfile ? (
+            <a href={externalProfile} target="_blank" rel="noreferrer">
+              {speakerDisplayName}
             </a>
           ) : (
-            <span>{lec.speaker_name || "Speaker"}</span>
+            <span>{speakerDisplayName}</span>
           )}
         </div>
 
-        {lec.title && (
+        {isInauguration && isPresent(lec.abstract) && (
+          <div className="schedule-designation">{lec.abstract}</div>
+        )}
+
+        {lec.title && !isInauguration && (
           <div className="schedule-topic">
             <strong>Title: </strong>
             {lec.title}
@@ -109,7 +130,7 @@ export default function SchedulePage() {
           </div>
         )}
 
-        {(lec.zoom_link || lec.youtube_link || fileHref) && (
+        {(lec.zoom_link || lec.youtube_link || fileHref || (externalProfile && lec.speaker_id)) && (
           <div className="schedule-links">
             {lec.zoom_link && (
               <a href={lec.zoom_link} target="_blank" rel="noreferrer" className="meeting">
@@ -126,10 +147,15 @@ export default function SchedulePage() {
                 Lecture File
               </a>
             )}
+            {externalProfile && lec.speaker_id && (
+              <a href={externalProfile} target="_blank" rel="noreferrer" className="meeting">
+                Official Profile
+              </a>
+            )}
           </div>
         )}
 
-        {isPresent(lec.abstract) && (
+        {!isInauguration && isPresent(lec.abstract) && (
           <div className="schedule-abstract">
             <button type="button" onClick={() => toggleAbstract(lec.lecture_id)}>
               {openAbstracts[lec.lecture_id] ? "Hide Abstract" : "View Abstract"}

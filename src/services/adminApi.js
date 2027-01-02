@@ -304,14 +304,21 @@ export async function listSessionsAdmin(editionYear = null) {
     .from("sessions")
     .select("*")
     .order("edition_year", { ascending: false })
-    .order("day_number", { ascending: true })
-    .order("session_id", { ascending: true });
+    .order("day_number", { ascending: true });
   if (editionYear) {
     query = query.eq("edition_year", Number(editionYear));
   }
   const { data, error } = await query;
   if (error) throw error;
-  return data || [];
+  return (data || []).sort((a, b) => {
+    if (a.edition_year !== b.edition_year) return b.edition_year - a.edition_year;
+    if (a.day_number !== b.day_number) return a.day_number - b.day_number;
+    return (a.session_name || a.session_id || "").localeCompare(
+      b.session_name || b.session_id || "",
+      undefined,
+      { numeric: true, sensitivity: "base" }
+    );
+  });
 }
 
 export async function createSessionAdmin(payload) {

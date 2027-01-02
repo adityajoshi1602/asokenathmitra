@@ -20,8 +20,10 @@ const EMPTY_FORM = {
   session_id: "",
   speaker_id: "",
   speaker_name: "",
+  speaker_profile_url: "",
   title: "To be announced",
   date_time_raw: "",
+  overrideTime: false,
   abstract: "",
   zoom_link: "",
   youtube_link: "",
@@ -58,11 +60,19 @@ export default function AdminLecturesPage() {
   const lectures = edData?.lectures || [];
   const editionSessions = edData?.sessions || [];
 
-  // Strictly filter speakers by the selected edition
   const editionSpeakers = useMemo(() => {
     const yr = Number(selectedEdition);
     return allSpeakers.filter((sp) => (sp.editions || []).includes(yr));
   }, [allSpeakers, selectedEdition]);
+
+  const speakerById = useMemo(
+    () => new Map(editionSpeakers.map((s) => [s.speaker_id, s])),
+    [editionSpeakers]
+  );
+  const sessionById = useMemo(
+    () => new Map(editionSessions.map((s) => [s.session_id, s])),
+    [editionSessions]
+  );
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -71,6 +81,9 @@ export default function AdminLecturesPage() {
   const [toast, setToast] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [previewLecture, setPreviewLecture] = useState(null);
+
+  const selectedSpeaker = form.speaker_id ? speakerById.get(form.speaker_id) || null : null;
+  const selectedSession = form.session_id ? sessionById.get(form.session_id) || null : null;
 
   const openCreate = () => {
     setEditing(null);
@@ -84,6 +97,9 @@ export default function AdminLecturesPage() {
 
   const openEdit = (lec) => {
     setEditing(lec);
+    const linkedSess = lec.session_id ? sessionById.get(lec.session_id) : null;
+    const derivedTime = linkedSess ? `${linkedSess.day_label || ""}, ${linkedSess.time_range || ""}`.replace(/^,\s*/, "") : "";
+    const hasCustomTime = Boolean(lec.date_time_raw && lec.date_time_raw !== derivedTime);
     setForm({
       edition_year: lec.edition_year,
       day_number: lec.day_number,
@@ -91,8 +107,10 @@ export default function AdminLecturesPage() {
       session_id: lec.session_id || "",
       speaker_id: lec.speaker_id || "",
       speaker_name: lec.speaker_name || "",
+      speaker_profile_url: lec.speaker_profile_url || "",
       title: lec.title || "",
       date_time_raw: lec.date_time_raw || "",
+      overrideTime: hasCustomTime || !lec.session_id,
       abstract: lec.abstract || "",
       zoom_link: lec.zoom_link || "",
       youtube_link: lec.youtube_link || "",
@@ -103,20 +121,51 @@ export default function AdminLecturesPage() {
   };
 
   const handleSpeakerSelect = (speakerId) => {
-    const sp = editionSpeakers.find((s) => s.speaker_id === speakerId);
+    const sp = speakerById.get(speakerId);
     setForm((prev) => ({
       ...prev,
       speaker_id: speakerId,
-      speaker_name: sp ? sp.name : prev.speaker_name,
+      speaker_name: sp ? sp.name : "",
+      speaker_profile_url: sp?.profile_url || "",
     }));
+  };
+
+  const handleSessionSelect = (sessionId) => {
+    const sess = sessionById.get(sessionId);
+    setForm((prev) => {
+      const derivedTime = sess
+        ? [sess.day_label, sess.time_range].filter(Boolean).join(", ")
+        : prev.date_time_raw;
+      return {
+        ...prev,
+        session_id: sessionId,
+        day_number: sess ? sess.day_number : prev.day_number,
+        date_time_raw: prev.overrideTime ? prev.date_time_raw : derivedTime,
+      };
+    });
   };
 
   const handleSave = async (e, publishOverride = null) => {
     e.preventDefault();
     setSaving(true);
     try {
+      const sp = form.speaker_id ? speakerById.get(form.speaker_id) : null;
+      const sess = form.session_id ? sessionById.get(form.session_id) : null;
+
+      const resolvedDay = sess ? sess.day_number : Number(form.day_number);
+      const resolvedSpeakerName = sp ? sp.name : form.speaker_name;
+      const resolvedProfileUrl = sp?.profile_url || form.speaker_profile_url;
+      const resolvedTime =
+        form.overrideTime || !sess
+          ? form.date_time_raw
+          : [sess.day_label, sess.time_range].filter(Boolean).join(", ");
+
       const payload = {
         ...form,
+        day_number: resolvedDay,
+        speaker_name: resolvedSpeakerName,
+        speaker_profile_url: resolvedProfileUrl,
+        date_time_raw: resolvedTime,
         is_published: publishOverride !== null ? publishOverride : form.is_published,
       };
       if (editing) {
@@ -184,7 +233,8 @@ export default function AdminLecturesPage() {
               <thead>
                 <tr>
                   <th>Day / Order</th>
-                  <th>Speaker</th>
+                  <th>Speaker (Linked)</th>
+                  <th>Session (Linked)</th>
                   <th>Title</th>
                   <th>Time</th>
                   <th>Status</th>
@@ -192,32 +242,37 @@ export default function AdminLecturesPage() {
                 </tr>
               </thead>
               <tbody>
-                {lectures.map((lec) => (
-                  <tr key={lec.id}>
-                    <td>Day {lec.day_number} (#{lec.sort_order})</td>
-                    <td>{lec.speaker_name || "—"}</td>
-                    <td>{lec.title || "TBA"}</td>
-                    <td>{lec.date_time_raw || "—"}</td>
-                    <td>
-                      <span className={`admin-badge ${lec.is_published ? "published" : "draft"}`}>
-                        {lec.is_published ? "Published" : "Draft"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin-actions-cell">
-                        <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={() => openEdit(lec)}>
-                          <Edit2 size={14} /> Edit
-                        </button>
-                        <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={() => setPreviewLecture(lec)}>
-                          <Eye size={14} /> Preview
-                        </button>
-                        <button type="button" className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => setDeleteTarget(lec)}>
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {lectures.map((lec) => {
+                  const sp = lec.speaker_id ? speakerById.get(lec.speaker_id) : null;
+                  const sess = lec.session_id ? sessionById.get(lec.session_id) : null;
+                  return (
+                    <tr key={lec.id}>
+                      <td>Day {lec.day_number} (#{lec.sort_order})</td>
+                      <td>{sp?.name || lec.speaker_name || "—"}</td>
+                      <td>{sess?.session_name || "Ceremony / Opening"}</td>
+                      <td>{lec.title || "TBA"}</td>
+                      <td>{lec.date_time_raw || sess?.time_range || "—"}</td>
+                      <td>
+                        <span className={`admin-badge ${lec.is_published ? "published" : "draft"}`}>
+                          {lec.is_published ? "Published" : "Draft"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="admin-actions-cell">
+                          <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={() => openEdit(lec)}>
+                            <Edit2 size={14} /> Edit
+                          </button>
+                          <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={() => setPreviewLecture(lec)}>
+                            <Eye size={14} /> Preview
+                          </button>
+                          <button type="button" className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => setDeleteTarget(lec)}>
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -239,56 +294,7 @@ export default function AdminLecturesPage() {
                   <label>Edition</label>
                   <input type="number" className="admin-input" disabled value={form.edition_year} />
                 </div>
-                <div className="admin-field">
-                  <label>Day Number</label>
-                  <select
-                    className="admin-select"
-                    value={form.day_number}
-                    onChange={(e) => setForm({ ...form, day_number: Number(e.target.value) })}
-                  >
-                    <option value={1}>Day 1</option>
-                    <option value={2}>Day 2</option>
-                  </select>
-                </div>
-                <div className="admin-field">
-                  <label>Session ({selectedEdition} only)</label>
-                  <select
-                    className="admin-select"
-                    value={form.session_id}
-                    onChange={(e) => setForm({ ...form, session_id: e.target.value })}
-                  >
-                    <option value="">(None / Opening)</option>
-                    {editionSessions.map((s) => (
-                      <option key={s.session_id} value={s.session_id}>
-                        Day {s.day_number}: {s.session_name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="admin-field">
-                  <label>Speaker ({selectedEdition} only)</label>
-                  <select
-                    className="admin-select"
-                    value={form.speaker_id}
-                    onChange={(e) => handleSpeakerSelect(e.target.value)}
-                  >
-                    <option value="">(Unlinked / Custom Name)</option>
-                    {editionSpeakers.map((sp) => (
-                      <option key={sp.speaker_id} value={sp.speaker_id}>
-                        {sp.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="admin-field">
-                  <label>Display Speaker Name</label>
-                  <input
-                    type="text"
-                    className="admin-input"
-                    value={form.speaker_name}
-                    onChange={(e) => setForm({ ...form, speaker_name: e.target.value })}
-                  />
-                </div>
+
                 <div className="admin-field">
                   <label>Sort Order</label>
                   <input
@@ -299,6 +305,96 @@ export default function AdminLecturesPage() {
                     onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
                   />
                 </div>
+
+                <div className="admin-field">
+                  <label>Session ({selectedEdition} only)</label>
+                  <select
+                    className="admin-select"
+                    value={form.session_id}
+                    onChange={(e) => handleSessionSelect(e.target.value)}
+                  >
+                    <option value="">(None / Inauguration or Opening)</option>
+                    {editionSessions.map((s) => (
+                      <option key={s.session_id} value={s.session_id}>
+                        Day {s.day_number}: {s.session_name} ({s.time_range || "TBA"})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="admin-field">
+                  <label>Speaker ({selectedEdition} only)</label>
+                  <select
+                    className="admin-select"
+                    value={form.speaker_id}
+                    onChange={(e) => handleSpeakerSelect(e.target.value)}
+                  >
+                    <option value="">(Unlinked / Ceremony Person)</option>
+                    {editionSpeakers.map((sp) => (
+                      <option key={sp.speaker_id} value={sp.speaker_id}>
+                        {sp.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Automatic Relational Summary (no redundant re-entry needed) */}
+                {(selectedSpeaker || selectedSession) && (
+                  <div
+                    className="admin-field full"
+                    style={{
+                      background: "#f4f7f6",
+                      border: "1px solid #d5e0dd",
+                      borderRadius: 8,
+                      padding: "0.75rem 1rem",
+                      fontSize: "0.86rem",
+                    }}
+                  >
+                    {selectedSpeaker && (
+                      <div>
+                        <strong>Linked Speaker:</strong> {selectedSpeaker.name}{" "}
+                        {selectedSpeaker.profile_url && `(${selectedSpeaker.profile_url})`}{" "}
+                        • Bio: {selectedSpeaker.bio?.trim() ? "Available" : "Missing"}
+                      </div>
+                    )}
+                    {selectedSession && (
+                      <div style={{ marginTop: selectedSpeaker ? "0.3rem" : 0 }}>
+                        <strong>Linked Session:</strong> {selectedSession.session_name} • Day{" "}
+                        {selectedSession.day_number} ({selectedSession.day_label || "—"}) •{" "}
+                        {selectedSession.time_range || "TBA"} • Chair:{" "}
+                        {selectedSession.chair_name || "TBA"}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!selectedSpeaker && (
+                  <div className="admin-field full">
+                    <label>Ceremony / Unlinked Person Name</label>
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="e.g. Professor Binay Kumar"
+                      value={form.speaker_name}
+                      onChange={(e) => setForm({ ...form, speaker_name: e.target.value })}
+                    />
+                  </div>
+                )}
+
+                {!selectedSession && (
+                  <div className="admin-field">
+                    <label>Day Number</label>
+                    <select
+                      className="admin-select"
+                      value={form.day_number}
+                      onChange={(e) => setForm({ ...form, day_number: Number(e.target.value) })}
+                    >
+                      <option value={1}>Day 1</option>
+                      <option value={2}>Day 2</option>
+                    </select>
+                  </div>
+                )}
+
                 <div className="admin-field full">
                   <label>Lecture Title (leave TBA if upcoming)</label>
                   <input
@@ -308,18 +404,31 @@ export default function AdminLecturesPage() {
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                   />
                 </div>
+
                 <div className="admin-field full">
-                  <label>Date &amp; Time String</label>
-                  <input
-                    type="text"
-                    className="admin-input"
-                    placeholder="14 April 2027, 9:00 AM - 10:10 AM IST"
-                    value={form.date_time_raw}
-                    onChange={(e) => setForm({ ...form, date_time_raw: e.target.value })}
-                  />
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "normal" }}>
+                    <input
+                      type="checkbox"
+                      checked={form.overrideTime || !selectedSession}
+                      disabled={!selectedSession}
+                      onChange={(e) => setForm({ ...form, overrideTime: e.target.checked })}
+                    />
+                    Override session timing for this individual talk (optional)
+                  </label>
+                  {(form.overrideTime || !selectedSession) && (
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="14 April 2027, 9:00 AM - 10:10 AM IST"
+                      value={form.date_time_raw}
+                      onChange={(e) => setForm({ ...form, date_time_raw: e.target.value })}
+                      style={{ marginTop: "0.4rem" }}
+                    />
+                  )}
                 </div>
+
                 <div className="admin-field full">
-                  <label>Abstract</label>
+                  <label>Abstract (or Designation for Inauguration)</label>
                   <textarea
                     rows={4}
                     className="admin-textarea"
@@ -327,6 +436,7 @@ export default function AdminLecturesPage() {
                     onChange={(e) => setForm({ ...form, abstract: e.target.value })}
                   />
                 </div>
+
                 <div className="admin-field">
                   <label>Zoom / Meeting Link</label>
                   <input
@@ -336,6 +446,7 @@ export default function AdminLecturesPage() {
                     onChange={(e) => setForm({ ...form, zoom_link: e.target.value })}
                   />
                 </div>
+
                 <div className="admin-field">
                   <label>YouTube Recording Link</label>
                   <input
@@ -345,6 +456,7 @@ export default function AdminLecturesPage() {
                     onChange={(e) => setForm({ ...form, youtube_link: e.target.value })}
                   />
                 </div>
+
                 <div className="admin-field full">
                   <label>Presentation / Document URL or Path</label>
                   <input

@@ -82,6 +82,31 @@
   filter: drop-shadow(0 0 14px rgb(233, 190, 0));
 }
 
+.schedule-card.inauguration {
+  background: linear-gradient(135deg, #2d1430 0%, #4b204f 100%);
+  border: 2px solid rgb(233, 190, 0);
+  filter: drop-shadow(0 0 16px rgba(233, 190, 0, 0.45));
+}
+
+.inauguration-badge {
+  display: inline-block;
+  background: rgb(233, 190, 0);
+  color: #1c091d;
+  font-weight: bold;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+}
+
+.schedule-designation {
+  color: #f3e5f5;
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+}
+
 .schedule-card:hover {
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
 }

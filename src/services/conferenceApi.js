@@ -126,6 +126,22 @@ export async function fetchHomepageData(yearParam = null) {
   return { editions, currentEdition: edition, lectures, siteAssets, invalid: false };
 }
 
+export function sortSessionsNaturally(sessions = []) {
+  return [...sessions].sort((a, b) => {
+    if (a.edition_year !== b.edition_year) {
+      return a.edition_year - b.edition_year;
+    }
+    if (a.day_number !== b.day_number) {
+      return a.day_number - b.day_number;
+    }
+    return (a.session_name || a.session_id || "").localeCompare(
+      b.session_name || b.session_id || "",
+      undefined,
+      { numeric: true, sensitivity: "base" }
+    );
+  });
+}
+
 export async function fetchScheduleData(yearParam = null) {
   const client = assertClient();
   const { editions, edition, invalid } = await resolveEdition(yearParam);
@@ -170,7 +186,7 @@ export async function fetchScheduleData(yearParam = null) {
   return {
     editions,
     edition,
-    sessions: sessionsRes.data || [],
+    sessions: sortSessionsNaturally(sessionsRes.data || []),
     lectures,
     siteAssets,
     invalid: false,

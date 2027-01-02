@@ -136,7 +136,7 @@ export default function Navbar({ editions = [], lectures = [], currentYear = 202
             <div className="dropbtn">
               Schedule <ChevronDown size={16} />
             </div>
-            <div className="dropdown-content">
+            <div className="dropdown-content dropdown-right">
               <Link to={`${editionPrefix}/schedule#day-1`}>Day 1</Link>
               <Link to={`${editionPrefix}/schedule#day-2`}>Day 2</Link>
               {featuredLectures.map((lec) => (

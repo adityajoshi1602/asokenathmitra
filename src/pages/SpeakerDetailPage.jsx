@@ -105,8 +105,9 @@ export default function SpeakerDetailPage() {
             )}
 
             {lectures.map((lec) => {
-              const fileHref = lec.lecture_file_path
-                ? `${import.meta.env.BASE_URL}${lec.lecture_file_path.replace(/^\/+/, "")}`
+              const rawFile = lec.lecture_file_path?.trim();
+              const fileHref = rawFile
+                ? encodeURI(`${import.meta.env.BASE_URL}${rawFile.replace(/^\/+/, "")}`)
                 : null;
               return (
                 <div key={lec.lecture_id} className="speaker-lecture-box">
