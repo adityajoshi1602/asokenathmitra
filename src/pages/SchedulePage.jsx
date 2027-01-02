@@ -4,6 +4,7 @@ import MainLayout from "../layouts/MainLayout";
 import Loading from "../components/Loading";
 import ErrorState from "../components/ErrorState";
 import EditionNotFound from "../components/EditionNotFound";
+import LectureDocumentLink from "../components/LectureDocumentLink";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { fetchScheduleData } from "../services/conferenceApi";
 import "../styles/schedule.css";
@@ -85,9 +86,6 @@ export default function SchedulePage() {
         lec.title?.toLowerCase().includes("felicita") ||
         lec.title?.toLowerCase().includes("vote of thanks"));
     const rawFile = lec.lecture_file_path?.trim();
-    const fileHref = rawFile
-      ? encodeURI(`${import.meta.env.BASE_URL}${rawFile.replace(/^\/+/, "")}`)
-      : null;
     const speakerDisplayName = lec.speaker?.name || lec.speaker_name || "Speaker";
     const externalProfile = lec.speaker?.profile_url || lec.speaker_profile_url;
 
@@ -130,7 +128,7 @@ export default function SchedulePage() {
           </div>
         )}
 
-        {(lec.zoom_link || lec.youtube_link || fileHref || (externalProfile && lec.speaker_id)) && (
+        {(lec.zoom_link || lec.youtube_link || rawFile || (externalProfile && lec.speaker_id)) && (
           <div className="schedule-links">
             {lec.zoom_link && (
               <a href={lec.zoom_link} target="_blank" rel="noreferrer" className="meeting">
@@ -142,11 +140,7 @@ export default function SchedulePage() {
                 YouTube Link
               </a>
             )}
-            {fileHref && (
-              <a href={fileHref} target="_blank" rel="noreferrer" download className="lecture">
-                Lecture File
-              </a>
-            )}
+            {rawFile && <LectureDocumentLink filePath={rawFile} className="lecture" />}
             {externalProfile && lec.speaker_id && (
               <a href={externalProfile} target="_blank" rel="noreferrer" className="meeting">
                 Official Profile

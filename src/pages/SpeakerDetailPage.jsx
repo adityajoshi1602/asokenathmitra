@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router-dom";
-import { ExternalLink, FileText, Video } from "lucide-react";
+import { ExternalLink, Video } from "lucide-react";
 import MainLayout from "../layouts/MainLayout";
 import Loading from "../components/Loading";
 import ErrorState from "../components/ErrorState";
 import EditionNotFound from "../components/EditionNotFound";
+import LectureDocumentLink from "../components/LectureDocumentLink";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { fetchSpeakerByEdition } from "../services/conferenceApi";
 import "../styles/speaker.css";
@@ -106,9 +107,6 @@ export default function SpeakerDetailPage() {
 
             {lectures.map((lec) => {
               const rawFile = lec.lecture_file_path?.trim();
-              const fileHref = rawFile
-                ? encodeURI(`${import.meta.env.BASE_URL}${rawFile.replace(/^\/+/, "")}`)
-                : null;
               return (
                 <div key={lec.lecture_id} className="speaker-lecture-box">
                   <h4>
@@ -125,11 +123,7 @@ export default function SpeakerDetailPage() {
                   </p>
 
                   <div className="speaker-doc-links">
-                    {fileHref && (
-                      <a href={fileHref} target="_blank" rel="noreferrer" download>
-                        <FileText size={16} /> Lecture File
-                      </a>
-                    )}
+                    {rawFile && <LectureDocumentLink filePath={rawFile} className="" showIcon />}
                     {lec.youtube_link && (
                       <a href={lec.youtube_link} target="_blank" rel="noreferrer" className="yt">
                         <Video size={16} /> YouTube Recording
